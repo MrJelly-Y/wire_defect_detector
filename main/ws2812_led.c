@@ -116,28 +116,15 @@ esp_err_t ws2812_set_deviation(uint8_t index, float deviation_pct)
 {
     if (index >= WS2812_LED_COUNT) return ESP_ERR_INVALID_ARG;
 
-    uint8_t r, g, b;
     float dev = deviation_pct < 0 ? -deviation_pct : deviation_pct;
 
-    if (dev < 10.0f) {
-        /* 正常: 绿色 */
-        r = 0; g = 255; b = 0;
-    } else if (dev < 20.0f) {
-        /* 轻微偏差: 黄色 (绿→黄渐变) */
-        float t = (dev - 10.0f) / 10.0f;
-        r = (uint8_t)(255 * t);
-        g = 255;
-        b = 0;
-    } else if (dev < 40.0f) {
-        /* 中等偏差: 橙色 (黄→橙渐变) */
-        float t = (dev - 20.0f) / 20.0f;
-        r = 255;
-        g = (uint8_t)(255 * (1.0f - t));
-        b = 0;
-    } else {
-        /* 严重偏差: 红色 */
-        r = 255; g = 0; b = 0;
-    }
+    /* 全程平滑渐变: 绿(0%) → 黄(25%) → 橙(50%) → 红(100%) */
+    float t = dev / 100.0f;
+    if (t > 1.0f) t = 1.0f;
+
+    uint8_t r = (uint8_t)(255 * t);
+    uint8_t g = (uint8_t)(255 * (1.0f - t));
+    uint8_t b = 0;
 
     return ws2812_set_pixel(index, r, g, b);
 }
