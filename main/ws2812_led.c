@@ -21,8 +21,8 @@ static const char *TAG = "WS2812";
 #define T1H_TICKS          8
 #define T1L_TICKS          5
 #define RESET_TICKS        600
-#define SYMBOL_PER_LED     (24 + 1)  /* 24 bit + 1 reset */
-#define TOTAL_SYMBOLS      (SYMBOL_PER_LED * WS2812_LED_COUNT)
+#define SYMBOL_PER_LED     24
+#define TOTAL_SYMBOLS      (SYMBOL_PER_LED * WS2812_LED_COUNT + 1)  /* 6*24 + 1 reset */
 
 static rmt_channel_handle_t  rmt_chan  = NULL;
 static rmt_encoder_handle_t  copy_enc  = NULL;
@@ -32,7 +32,7 @@ static uint32_t led_colors[WS2812_LED_COUNT] = {0};
 
 static esp_err_t ws2812_send_raw(const uint32_t *colors, int count)
 {
-    /* 每颗灯珠 24 bit GRB + 1 reset symbol */
+    /* 6颗灯珠各24 bit GRB数据 + 末尾1个reset */
     rmt_symbol_word_t symbols[TOTAL_SYMBOLS];
 
     for (int led = 0; led < count; led++) {
@@ -51,12 +51,12 @@ static esp_err_t ws2812_send_raw(const uint32_t *colors, int count)
             symbols[base + i].duration1 = bit ? T1L_TICKS : T0L_TICKS;
             symbols[base + i].level1    = 0;
         }
-        /* Reset symbol (仅最后一颗需要长reset，中间用短reset) */
-        symbols[base + 24].duration0 = RESET_TICKS;
-        symbols[base + 24].level0    = 0;
-        symbols[base + 24].duration1 = 0;
-        symbols[base + 24].level1    = 0;
     }
+    /* 末尾只加一个 reset, 所有灯珠同时锁存 */
+    symbols[count * SYMBOL_PER_LED].duration0 = RESET_TICKS;
+    symbols[count * SYMBOL_PER_LED].level0    = 0;
+    symbols[count * SYMBOL_PER_LED].duration1 = 0;
+    symbols[count * SYMBOL_PER_LED].level1    = 0;
 
     rmt_transmit_config_t tx_cfg = {
         .loop_count = 0,
