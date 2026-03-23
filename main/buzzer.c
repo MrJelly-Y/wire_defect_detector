@@ -8,6 +8,7 @@
 #include "buzzer.h"
 #include "driver/ledc.h"
 #include "esp_log.h"
+#include "esp_check.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
