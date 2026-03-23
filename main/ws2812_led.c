@@ -9,6 +9,7 @@
 #include "ws2812_led.h"
 #include "driver/rmt_tx.h"
 #include "esp_log.h"
+#include "esp_check.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -49,7 +50,7 @@ static esp_err_t ws2812_send_raw(uint32_t color)
     rmt_transmit_config_t tx_cfg = { .loop_count = 0 };
     esp_err_t ret = rmt_transmit(rmt_chan, copy_enc,
                                  symbols, sizeof(symbols), &tx_cfg);
-    if (ret == ESP_OK) rmt_tx_wait_item_done(rmt_chan, pdMS_TO_TICKS(100));
+    if (ret == ESP_OK) rmt_tx_wait_all_done(rmt_chan, pdMS_TO_TICKS(100));
     return ret;
 }
 

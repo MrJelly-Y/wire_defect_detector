@@ -15,6 +15,7 @@
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
 #include "esp_log.h"
+#include "esp_check.h"
 
 static const char *TAG = "HALL";
 
@@ -46,12 +47,12 @@ esp_err_t hall_sensor_init(void)
             TAG, "Failed to config channel %d", i);
     }
 
-    adc_cali_line_fitting_config_t cali_cfg = {
+    adc_cali_curve_fitting_config_t cali_cfg = {
         .unit_id    = ADC_UNIT_1,
         .atten      = ADC_ATTEN_DB_12,
         .bitwidth   = ADC_BITWIDTH_12,
     };
-    esp_err_t ret = adc_cali_create_scheme_line_fitting(&cali_cfg, &cali_handle);
+    esp_err_t ret = adc_cali_create_scheme_curve_fitting(&cali_cfg, &cali_handle);
     if (ret == ESP_OK) {
         cali_ok = true;
         ESP_LOGI(TAG, "ADC calibration enabled");
